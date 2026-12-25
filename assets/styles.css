@@ -445,6 +445,45 @@ p { margin: 0; }
 .media-card[data-lightbox] { cursor: pointer; }
 .media-card[data-lightbox]:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
 
+/* Proof carousel: a native scroll-snap row, so it swipes on touch and
+   scrolls with a trackpad even without JS. assets/proof-carousel.js only
+   adds the arrow buttons and the progress bar. 3 cards per view on
+   desktop, 2 on tablet, ~1.2 on phones so the next card peeks in and
+   signals there's more. Vertical padding keeps the hover lift and shadow
+   from being clipped by the overflow container. */
+.proof-carousel { position: relative; }
+.carousel-track {
+  --per-view: 1.2;
+  display: flex; gap: var(--gap, 20px);
+  overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scroll-behavior: smooth;
+  padding: 8px 6px 24px; margin: -8px -6px -8px; scroll-padding-inline: 6px;
+  scrollbar-width: none;
+}
+.carousel-track::-webkit-scrollbar { display: none; }
+.carousel-track:focus-visible { outline: 3px solid var(--red); outline-offset: 4px; }
+.carousel-slide {
+  flex: 0 0 calc((100% - (var(--per-view) - 1) * var(--gap, 20px)) / var(--per-view));
+  scroll-snap-align: start;
+}
+@media (min-width: 640px) { .carousel-track { --per-view: 2; } }
+@media (min-width: 980px) { .carousel-track { --per-view: 3; } }
+@media (prefers-reduced-motion: reduce) { .carousel-track { scroll-behavior: auto; } }
+.carousel-controls { display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px; }
+.carousel-controls[hidden], .carousel-progress[hidden] { display: none; }
+.carousel-btn {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: #fff; color: var(--graphite); border: 1px solid var(--border);
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+}
+.carousel-btn svg { width: 20px; height: 20px; }
+.carousel-btn:hover:not(:disabled) { background: var(--red); color: #fff; border-color: var(--red); }
+.carousel-btn:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+.carousel-btn:disabled { opacity: 0.35; cursor: default; }
+.carousel-progress { height: 3px; background: var(--border); margin-top: 14px; overflow: hidden; }
+.carousel-progress span { display: block; height: 100%; width: 0; background: var(--red); transition: width 0.2s ease; }
+
 /* Proof lightbox: click any certificate/video card to see the full,
    uncropped file. <dialog> gives native focus trap + Escape-to-close +
    backdrop for free — see assets/proof-lightbox.js. */
